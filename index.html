@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Для Райианы</title>
+<meta name="claude:search" content="Романтическая открытка для Райианы: удерживайте кольцо, и золотистые частицы соберутся в сердце, после чего появится короткое письмо. Минималистичный тёмный дизайн.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;1,300;1,400&display=swap">
+<style>
+:root{color-scheme:light;--bg:#fde8ee;--fg:#6b1f3d;--acc:#d6457a;--line:#f5c3d3;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+button{outline:0}button:focus-visible{outline:1px solid var(--acc)}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#2a0d19;--fg:#ffe3ec;--acc:#ff8fb5;--line:#5a2339}}
+.card{margin:8px;padding:12px 18px;width:min(100%,300px);border:1px solid var(--line);border-radius:999px}
+#note{min-height:4.5em;margin:18px 0 0;max-width:18em;font-style:italic}
+html,body{margin:0;height:100%;overflow:hidden}
+body{background:var(--bg);color:var(--fg);font:300 22px/1.5 "Cormorant Garamond",Georgia,serif;text-align:center;user-select:none;-webkit-user-select:none}
+canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+section{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:32px;opacity:0;visibility:hidden;transition:opacity 1.6s,visibility 1.6s}
+section.on{opacity:1;visibility:visible}
+h1{font-weight:300;font-style:italic;font-size:clamp(48px,15vw,84px);line-height:1.1;margin:0 0 20px}
+small{font-size:13px;letter-spacing:.3em;text-transform:uppercase;color:var(--acc)}
+button{font:inherit;color:inherit;background:none;cursor:pointer;touch-action:none}
+#ring{margin:48px 0 20px;width:96px;height:96px;border:0;border-radius:50%;background:radial-gradient(var(--bg) 68%,transparent 69%),conic-gradient(var(--acc) calc(var(--p,0)*1%),var(--line) 0)}
+#word{justify-content:flex-end;padding-bottom:12vh;font-style:italic}
+#word span{transition:opacity .6s}
+#letter p{margin:0 0 14px;max-width:19em}
+#again{margin-top:32px;border:0;font-size:13px;letter-spacing:.3em;text-transform:uppercase;color:var(--acc);padding:12px}
+#more{justify-content:safe center;overflow-y:auto}
+#cloud{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:4px 14px;max-width:420px}
+#cloud span{font-style:italic}
+#cloud span:nth-child(3n){color:var(--acc)}
+#more.on span{animation:in 1s both}
+@keyframes in{from{opacity:0;transform:translateY(8px)}}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<section id="start" class="on">
+<small>только для тебя</small>
+<h1>Райиана</h1>
+<button id="ring" aria-label="Удерживай, чтобы открыть"></button>
+<small>удерживай</small>
+</section>
+<section id="word"><span id="w"></span></section>
+<section id="letter">
+<h1>Райиана</h1>
+<p>Моя любимая.</p>
+<p>Из всех слов на всех языках мне дороже всего твоё имя.</p>
+<p>Спасибо, что ты есть.</p>
+<button id="next" class="card">а ещё…</button>
+</section>
+<section id="more">
+<div id="cloud"></div>
+<button id="again">с начала</button>
+</section>
+<script>
+const $=id=>document.getElementById(id),c=$("c"),x=c.getContext("2d");
+const words=["я тебя люблю","je t’aime","ti amo","te amo","ich liebe dich","I love you"];
+let w,h,mode=0,p=0,hold,timers=[];
+function size(){const d=Math.min(devicePixelRatio||1,2);w=innerWidth;h=innerHeight;c.width=w*d;c.height=h*d;x.setTransform(d,0,0,d,0,0)}
+size();addEventListener("resize",size);
+const P=Array.from({length:900},(_,i)=>{const t=Math.random()*Math.PI*2,r=i<500?1:Math.sqrt(Math.random());
+return{hx:16*Math.sin(t)**3*r,hy:-(13*Math.cos(t)-5*Math.cos(2*t)-2*Math.cos(3*t)-Math.cos(4*t))*r,ax:Math.random(),ay:Math.random(),x:Math.random()*w,y:Math.random()*h,s:.5+Math.random()*1.3,f:Math.random()*6,v:.012+Math.random()*.025}});
+const show=id=>document.querySelectorAll("section").forEach(e=>e.classList.toggle("on",e.id===id));
+const ring=$("ring"),set=v=>{p=v;ring.style.setProperty("--p",v)};
+function down(e){e.preventDefault();if(hold||mode)return;hold=setInterval(()=>{set(p+2);if(p>=100)open()},35)}
+function up(){clearInterval(hold);hold=0;if(!mode)set(0)}
+ring.addEventListener("pointerdown",down);["pointerup","pointercancel","pointerleave"].forEach(n=>ring.addEventListener(n,up));
+ring.addEventListener("keydown",e=>{if(e.key===" "||e.key==="Enter")down(e)});ring.addEventListener("keyup",up);
+ring.addEventListener("contextmenu",e=>e.preventDefault());
+function open(){mode=1;chime(659);up();show("word");words.forEach((t,i)=>timers.push(
+setTimeout(()=>$("w").style.opacity=0,i*1800),
+setTimeout(()=>{$("w").textContent=t;$("w").style.opacity=1},i*1800+600)));
+timers.push(setTimeout(()=>{mode=2;show("letter")},words.length*1800+1200))}
+let au;
+function chime(f){try{au=au||new AudioContext();au.resume();const o=au.createOscillator(),g=au.createGain(),t=au.currentTime;o.frequency.value=f;g.gain.setValueAtTime(.12,t);g.gain.exponentialRampToValueAtTime(.001,t+1.2);o.connect(g).connect(au.destination);o.start(t);o.stop(t+1.2)}catch(_){}}
+$("next").onclick=()=>{show("more");chime(784)};
+"я тебя люблю|I love you|je t’aime|te amo|ti amo|ich liebe dich|eu te amo|愛してる|사랑해|我爱你|seni seviyorum|kocham cię|σ’ αγαπώ|я тебе кохаю|aku cinta kamu|jag älskar dig|ik hou van jou|jeg elsker dig|jeg elsker deg|rakastan sinua|miluji tě|ľúbim ťa|szeretlek|te iubesc|обичам те|волим те|volim te|ljubim te|я цябе кахаю|мен сені сүйемін|men seni sevaman|mən səni sevirəm|մեծ սեր իմ|მე შენ მიყვარხარ|אני אוהב אותך|أحبك|दुनिया में सबसे प्यारी|मैं तुमसे प्यार करता हूँ|ฉันรักเธอ|anh yêu em|mahal kita|nakupenda|t’estimo|amo vin|es tevi mīlu|aš tave myliu|ma armastan sind".split("|").filter(t=>!["մեծ սեր իմ","दुनिया में सबसे प्यारी"].includes(t)).concat("ես քեզ սիրում եմ").forEach((t,i)=>{const e=document.createElement("span");e.textContent=t;e.dir="auto";e.style.animationDelay=i*.09+"s";e.style.fontSize=(16+i*7%11)+"px";$("cloud").append(e)});
+const H=[];addEventListener("pointerdown",e=>{for(let i=0;i<7;i++)H.push({x:e.clientX,y:e.clientY,vx:(Math.random()-.5)*3,vy:-1-Math.random()*2,a:1});
+P.forEach(q=>{const dx=q.x-e.clientX,dy=q.y-e.clientY,d=Math.hypot(dx,dy);if(d&&d<90){q.x+=dx/d*50;q.y+=dy/d*50}})});
+$("again").onclick=()=>{timers.forEach(clearTimeout);timers=[];$("w").textContent="";mode=0;set(0);show("start")};
+(function draw(ms=0){x.clearRect(0,0,w,h);const s=Math.min(w/40,h/48),k=1+.025*Math.sin(ms/500);
+P.forEach((q,i)=>{const heart=mode===1;
+const tx=heart?w/2+q.hx*s*k:q.ax*w+Math.sin(ms/3000+q.f)*20,ty=heart?h*.42+q.hy*s*k:q.ay*h+Math.cos(ms/3500+q.f)*20;
+q.x+=(tx-q.x)*q.v;q.y+=(ty-q.y)*q.v;
+x.globalAlpha=(heart?.9:i%4?0:.45)*(.7+.3*Math.sin(ms/600+q.f));x.fillStyle=i%5?"#e75a8d":"#ffabc7";x.beginPath();x.arc(q.x,q.y,q.s,0,7);x.fill()});
+for(let i=H.length;i--;){const q=H[i];q.x+=q.vx;q.y+=q.vy;q.a-=.012;if(q.a<=0){H.splice(i,1);continue}x.globalAlpha=q.a;x.fillStyle="#f0659a";x.font="16px serif";x.fillText("♥\uFE0E",q.x,q.y)}
+requestAnimationFrame(draw)})();
+</script>
+</body>
+</html>
